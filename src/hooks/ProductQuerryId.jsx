@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import LoadingPage from "../pages/LoadingPage";
-import { fetchProduct } from "../api/product";
+import { fetchProduct, fetchProducts } from "../api/product";
 import ErrorPage from "../pages/ErrorPage";
 import { RefreshCcw } from "lucide-react";
 import PageDetails from "../components/PageDetails";
@@ -18,6 +18,22 @@ export default function ProductQuerryId({ id }) {
     queryFn: ({ signal }) => fetchProduct(id, { signal }),
   });
 
+  const {
+    data: relatedProducts = [],
+    isPending: isRelatedPending,
+  } = useQuery({
+    queryKey: ["products", "category", product?.category],
+    queryFn: ({ signal }) =>
+      fetchProducts({
+        category: product.category,
+        limit: 12,
+        signal,
+      }),
+    enabled: Boolean(product?.category),
+    select: (data) =>
+      data.products.filter((item) => item.id !== product.id),
+  });
+
   if (isPending) {
     return (
       <LoadingPage layout="details" title="Loading Products">
@@ -31,7 +47,11 @@ export default function ProductQuerryId({ id }) {
   return (
     <>
       {isFetching && <RefreshCcw />}
-      <PageDetails product={product} />
+      <PageDetails
+        product={product}
+        relatedProducts={relatedProducts}
+        isRelatedPending={isRelatedPending}
+      />
     </>
   );
 }
