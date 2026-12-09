@@ -1,20 +1,21 @@
-import { useEffect, useState } from "react"
-import { fetchProduct } from "../api/product"
-import axios from "axios"
+import { useQueries } from "@tanstack/react-query";
+import { fetchProduct } from "../api/product";
 
-export const useProductsById = (ids) => {
-    const [state, setState] = useState({ status: "loading", data: null, error: null })
+export const useProductsById = (ids = []) => {
+  const queries = useQueries({
+    queries: ids.map((id) => ({
+      queryKey: ["products", "detail", id],
+      queryFn: ({ signal }) => fetchProduct(id, { signal }),
+      enabled: id != null,
+    })),
+  });
 
-    useEffect(() => {
-        const controller = new AbortController()
-        Promise.all(ids.map((id) => fetchProduct(id, { signal: controller.signal })))
-            .then((data) => setState({ status: "success", data, error: null }))
-            .catch((error) => {
-                if (axios.isCancel(error)) return
-                setState((s) => ({ ...s, status: "error", error }))
-            })
-        return () => controller.abort()
-    }, [ids])
+  const failedQuery = queries.find((query) => query.isError);
+  const isPending = queries.some((query) => query.isPending);
 
-    return state
-}
+  return {
+    status: failedQuery ? "error" : isPending ? "loading" : "success",
+    data: queries.map((query) => query.data).filter(Boolean),
+    error: failedQuery?.error ?? null,
+  };
+};
