@@ -1,24 +1,14 @@
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { fetchCategories } from "../api/product";
-import axios from "axios";
 
 export function useFetchCategories() {
-  const [state, setState] = useState({
-    status: "loading",
-    data: null,
-    error: null,
+  const query = useQuery({
+    queryKey: ["categories"],
+    queryFn: ({ signal }) => fetchCategories({ signal }),
   });
 
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchCategories({ signal: controller.signal })
-      .then((data) => setState({ status: "success", data, error: null }))
-      .catch((error) => {
-        if (axios.isCancel(error)) return;
-        setState((s) => ({ ...s, status: "error", error }));
-      });
-    return () => controller.abort();
-  }, []);
-
-  return state;
+  return {
+    ...query,
+    status: query.isPending ? "loading" : query.status,
+  };
 }
