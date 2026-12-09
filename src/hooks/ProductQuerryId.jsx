@@ -14,7 +14,7 @@ export default function ProductQuerryId({ id }) {
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ["products", "detail", id],
+    queryKey: productKeys.detail(id),
     queryFn: ({ signal }) => fetchProduct(id, { signal }),
   });
 
@@ -22,7 +22,7 @@ export default function ProductQuerryId({ id }) {
     data: relatedProducts = [],
     isPending: isRelatedPending,
   } = useQuery({
-    queryKey: ["products", "category", product?.category],
+    queryKey: productKeys.category(product?.category),
     queryFn: ({ signal }) =>
       fetchProducts({
         category: product.category,

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createProduct } from "../api/product";
+import { productKeys } from "../api/productKeys.js";
 
 export default function AddProductForm() {
   const queryClient = useQueryClient();
@@ -8,7 +9,7 @@ export default function AddProductForm() {
     mutationFn: createProduct,
     onSuccess: (createdProduct) => {
       queryClient.setQueryData(
-        ["products", "infinite", { category: "" }],
+       productKeys.infinite({ category: "" })
         (oldData) => {
           if (!oldData?.pages?.length) return oldData;
 

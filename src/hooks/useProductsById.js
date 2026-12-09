@@ -1,10 +1,11 @@
 import { useQueries } from "@tanstack/react-query";
 import { fetchProduct } from "../api/product";
+import { productKeys } from "../api/productKeys.js";
 
 export const useProductsById = (ids = []) => {
   const queries = useQueries({
     queries: ids.map((id) => ({
-      queryKey: ["products", "detail", id],
+      queryKey: productKeys.detail(id),
       queryFn: ({ signal }) => fetchProduct(id, { signal }),
       enabled: id != null,
     })),

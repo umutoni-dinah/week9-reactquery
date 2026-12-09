@@ -5,6 +5,7 @@ import { useFetchCategories } from "../hooks/userFetchCategories";
 import InfiniteScroll from "./InfiniteScroll";
 import LoadingPage from "../pages/LoadingPage";
 import ErrorPage from "../pages/ErrorPage";
+import { productKeys } from "../api/productKeys.js";
 
 export function ProductFeed() {
   const [category, setCategory] = useState("");
@@ -22,7 +23,7 @@ export function ProductFeed() {
     isFetchingNextPage,
     isFetchNextPageError,
   } = useInfiniteQuery({
-    queryKey: ["products", "infinite", { category }],
+   queryKey: productKeys.infinite({ category }),
     queryFn: ({ pageParam, signal }) =>
       fetchProducts({
         limit: 12,
